@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ATM Machine Simulation</title>
+
+<style>
+body{
+  background:#020617;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:Segoe UI, sans-serif;
+}
+
+.atm-wrapper{
+  position:relative;
+  width:350px;
+}
+
+.atm-wrapper img{
+  width:100%;
+}
+
+/* SCREEN */
+.screen{
+  position:absolute;
+  top:120px;
+  left:55px;
+  width:240px;
+  height:120px;
+  background:#020617;
+  color:#22c55e;
+  padding:10px;
+  font-size:14px;
+  border-radius:6px;
+  white-space:pre-line;
+}
+
+/* KEYPAD */
+.keypad{
+  position:absolute;
+  top:265px;
+  left:85px;
+  width:180px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+}
+
+.keypad button{
+  padding:8px;
+  background:#1e293b;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+.keypad button:hover{
+  background:#2563eb;
+}
+
+/* ACTIONS */
+.actions{
+  position:absolute;
+  top:360px;
+  left:85px;
+  width:180px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:6px;
+}
+
+.enter{ background:#16a34a; }
+.cancel{ background:#dc2626; }
+</style>
+</head>
+
+<body>
+
+<div class="atm-wrapper">
+
+  <img src="atm.png">
+
+  <div class="screen" id="screen">
+Insert Card
+Enter PIN
+  </div>
+
+  <div class="keypad">
+    <button onclick="press(1)">1</button>
+    <button onclick="press(2)">2</button>
+    <button onclick="press(3)">3</button>
+    <button onclick="press(4)">4</button>
+    <button onclick="press(5)">5</button>
+    <button onclick="press(6)">6</button>
+    <button onclick="press(7)">7</button>
+    <button onclick="press(8)">8</button>
+    <button onclick="press(9)">9</button>
+    <button onclick="press(0)">0</button>
+  </div>
+
+  <div class="actions">
+    <button class="enter" onclick="enter()">ENTER</button>
+    <button class="cancel" onclick="cancelATM()">CANCEL</button>
+  </div>
+
+</div>
+
+<script>
+let correctPin = "1234";
+let balance = 50000;
+
+let input = "";
+let stage = "pin"; // pin, menu, withdraw
+
+function updateScreen(text){
+  document.getElementById("screen").innerText = text;
+}
+
+function press(num){
+  if(stage === "pin" && input.length < 4){
+    input += num;
+    updateScreen("*".repeat(input.length));
+  }
+  else if(stage === "menu"){
+    input = num.toString();
+    updateScreen("Selected: " + input);
+  }
+}
+
+function enter(){
+
+  /* PIN CHECK */
+  if(stage === "pin"){
+    if(input === correctPin){
+      stage = "menu";
+      input = "";
+      updateScreen(
+`1. Check Balance
+2. Withdraw 5000
+3. Withdraw 10000`
+      );
+    }else{
+      input="";
+      updateScreen("Wrong PIN\nTry Again");
+    }
+  }
+
+  /* MENU */
+  else if(stage === "menu"){
+    if(input === "1"){
+      updateScreen("Your Balance:\nRs " + balance);
+    }
+    else if(input === "2"){
+      withdrawAmount(5000);
+    }
+    else if(input === "3"){
+      withdrawAmount(10000);
+    }
+    input="";
+  }
+}
+
+function withdrawAmount(amount){
+  if(balance >= amount){
+    balance -= amount;
+    updateScreen(
+`Cash Withdrawn: Rs ${amount}
+Remaining Balance:
+Rs ${balance}`
+    );
+  }else{
+    updateScreen("Insufficient Balance");
+  }
+}
+
+function cancelATM(){
+  input="";
+  stage="pin";
+  updateScreen("Transaction Cancelled\nEnter PIN");
+}
+</script>
+
+</body>
+</html>
